@@ -4,7 +4,7 @@
 # Run ./purdue-veg.sh update before day or show.
 
 show_menu() {
-    local id="$1" day="$2"
+    local id="$1" day="$2" meal_filters="${3:-}"
     local file="data/${day}/${id}.txt"
     local name
     ensure_locations || true
@@ -20,20 +20,22 @@ show_menu() {
         return
     fi
 
+    if [ -n "$meal_filter" ] && ! awk -F'\t' -v want="$meal_filter" '$1 == want { found=1; exit } END { exit !found }' "$file"; then
+        echo "No $meal_filter vegetarian items for ${name:-$id} on $day"
+        return 1
+    fi
+
     echo "== ${name:-$id} ($day) =="
     # menu.sh writes items in API order: meal, then station within that meal.
     # This awk prints a heading only when the meal or station changes, so the
     # file has to stay sorted that way. An unsorted file would attach items
     # to the wrong heading.
-    awk -F'\t' '
-        $1 != meal    { meal = $1; station = ""; print "  " meal }
-        $2 != station { station = $2; print "    " station ":" }
-                      { print "      - " $3 }
-    ' "$file"
+    awk -F'\t' -v meal_filter="$meal_filter" '
+    meal_filter != "" && $1 != meal_filter { next }
 }
 
 show_day() {
-    local day="$1" found=0
+    local day="$1" meal_filter="${2:-}" found=0
     if [ ! -d "data/${day}" ]; then
         echo "No menu data has been fetched yet. Run ./purdue-veg.sh update first."
         return
