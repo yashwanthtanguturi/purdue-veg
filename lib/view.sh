@@ -2,9 +2,10 @@
 
 # Prints vegetarian menus that update already saved under data/.
 # Run ./purdue-veg.sh update before day or show.
+# An optional meal name, such as Lunch, limits the printout to that meal.
 
 show_menu() {
-    local id="$1" day="$2" meal_filters="${3:-}"
+    local id="$1" day="$2" meal_filter="${3:-}"
     local file="data/${day}/${id}.txt"
     local name
     ensure_locations || true
@@ -12,14 +13,16 @@ show_menu() {
 
     if [ ! -d "data/${day}" ]; then
         echo "No menu data has been fetched yet. Run ./purdue-veg.sh update first."
-        return
+        return 1
     fi
 
     if [ ! -f "$file" ]; then
         echo "No vegetarian menu saved for ${name:-$id} on $day"
-        return
+        return 1
     fi
 
+    # The first column of each saved line is the meal. Skip this location
+    # when the requested meal is not in the file.
     if [ -n "$meal_filter" ] && ! awk -F'\t' -v want="$meal_filter" '$1 == want { found=1; exit } END { exit !found }' "$file"; then
         echo "No $meal_filter vegetarian items for ${name:-$id} on $day"
         return 1
@@ -31,22 +34,32 @@ show_menu() {
     # file has to stay sorted that way. An unsorted file would attach items
     # to the wrong heading.
     awk -F'\t' -v meal_filter="$meal_filter" '
-    meal_filter != "" && $1 != meal_filter { next }
+        meal_filter != "" && $1 != meal_filter { next }
+        $1 != meal    { meal = $1; station = ""; print "  " meal }
+        $2 != station { station = $2; print "    " station ":" }
+                      { print "      - " $3 }
+    ' "$file"
 }
 
 show_day() {
     local day="$1" meal_filter="${2:-}" found=0
     if [ ! -d "data/${day}" ]; then
         echo "No menu data has been fetched yet. Run ./purdue-veg.sh update first."
-        return
+        return 1
     fi
     ensure_locations || return 1
     while IFS=$'\t' read -r id name; do
         [ -n "$id" ] || continue
-        if [ -f "data/${day}/${id}.txt" ]; then
-            show_menu "$id" "$day"
+        if [ -f "data/${day}/${id}.txt" ] && { [ -z "$meal_filter" ] || awk -F'\t' -v want="$meal_filter" '$1 == want { found=1; exit } END { exit !found }' "data/${day}/${id}.txt"; }; then
+            show_menu "$id" "$day" "$meal_filter"
             found=1
         fi
     done <<< "$LOCATIONS_TSV"
-    [ "$found" -eq 1 ] || echo "No menus saved for $day"
+    if [ "$found" -ne 1 ]; then
+        if [ -n "$meal_filter" ]; then
+            echo "No vegetarian items for $meal_filter on $day"
+        else
+            echo "No menus saved for $day"
+        fi
+    fi
 }

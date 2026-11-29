@@ -78,15 +78,17 @@ Replace `/path/to/purdue-veg` with the folder you cloned into.
 ./purdue-veg.sh update            Fetch the next 10 days of menus
 ./purdue-veg.sh list              List locations and their IDs
 ./purdue-veg.sh hours [DATE]      Show hours for every location
-./purdue-veg.sh day [DATE]        Show vegetarian items at every location
-./purdue-veg.sh show ID [DATE]    Show vegetarian items at one location
+./purdue-veg.sh day [DATE] [MEAL]     Show vegetarian items, optionally for one meal
+./purdue-veg.sh show ID [DATE] [MEAL] Show vegetarian items at one location
 ```
 
-`DATE` is `YYYY-MM-DD` and defaults to today. Example:
+`DATE` is `YYYY-MM-DD` and defaults to today. `MEAL` must match the saved name exactly, such as `Breakfast`, `Lunch`, or `Dinner`. Example:
 
 ```bash
 ./purdue-veg.sh hours 2026-11-30
 ./purdue-veg.sh show FORD 2026-11-30
+./purdue-veg.sh day 2026-11-30 Lunch
+./purdue-veg.sh show FORD 2026-11-30 Breakfast
 ```
 
 ## Limitations
@@ -101,7 +103,7 @@ Cron only runs while the computer is awake, so scheduled updates are skipped if 
 
 - [x] Show each location's hours
 - [ ] Show ingredients for each item
-- [ ] Filter by meal
+- [x] Filter by meal
 - [ ] Favorites list that highlights favorite items
 - [ ] Email when a favorite is being served
 - [ ] Mark vegan items separately

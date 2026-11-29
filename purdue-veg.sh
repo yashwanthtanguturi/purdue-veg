@@ -31,10 +31,11 @@ Usage:
   ./purdue-veg.sh update            Fetch the next 10 days of menus
   ./purdue-veg.sh list              List locations and their IDs
   ./purdue-veg.sh hours [DATE]      Show hours for every location
-  ./purdue-veg.sh day [DATE]        Show vegetarian items at every location
-  ./purdue-veg.sh show ID [DATE]    Show vegetarian items at one location
+  ./purdue-veg.sh day [DATE] [MEAL]     Show vegetarian items, optionally for one meal
+  ./purdue-veg.sh show ID [DATE] [MEAL] Show vegetarian items at one location
 
 DATE is YYYY-MM-DD and defaults to today.
+MEAL must match the menu name exactly, such as Breakfast, Lunch, or Dinner.
 EOF
 }
 
@@ -74,12 +75,12 @@ case "$command" in
         ;;
     day)
         date_arg=$(require_date "${2:-}") || exit 1
-        show_day "$date_arg"
+        show_day "$date_arg" "${3:-}"
         ;;
     show)
         [ -n "${2:-}" ] || { usage; exit 1; }
         date_arg=$(require_date "${3:-}") || exit 1
-        show_menu "$2" "$date_arg"
+        show_menu "$2" "$date_arg" "${4:-}"
         ;;
     *)      usage ;;
 esac
