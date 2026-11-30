@@ -101,6 +101,16 @@ Cron only runs while the computer is awake, so scheduled updates are skipped if 
 
 ## Roadmap
 
+
+### MVP (Do quadrant)
+- [x] Fetch menu data for dining courts, On-the-GO!s, and Quick Bites
+- [x] Keep only vegetarian items
+- [x] Save results to files organized by date and location
+- [x] Cover the next 10 days of menus
+- [x] Print vegetarian items grouped by location for a chosen day
+
+
+### V2.0 (Schedule quadrant) - Planned features
 - [x] Show each location's hours
 - [x] Filter by meal
 - [ ] Favorites list that highlights favorite items
