@@ -102,7 +102,6 @@ Cron only runs while the computer is awake, so scheduled updates are skipped if 
 ## Roadmap
 
 - [x] Show each location's hours
-- [ ] Show ingredients for each item
 - [x] Filter by meal
 - [ ] Favorites list that highlights favorite items
 - [ ] Email when a favorite is being served
@@ -111,3 +110,6 @@ Cron only runs while the computer is awake, so scheduled updates are skipped if 
 ## Author
 
 Yashwanth Tanguturi ([GitHub](https://github.com/yashwanthtanguturi))
+
+## Video 
+https://youtu.be/-sNGkEZnEyU
